@@ -88,15 +88,15 @@ describe("GET", () => {
         });
 
         describe("completed", () => {
-            test("200 - valid (true)", async () => {
+            test("200 - valid false", async () => {
                 await questRepository.updateQuest(2, {completed: true});
                 await questRepository.updateQuest(5, {completed: true});
                 await questRepository.updateQuest(6, {completed: true});
 
-                const res = await req(app).get("/quests?completed=true");
+                const res = await req(app).get("/quests?completed=false");
 
                 assert.equal(res.status, 200);
-                assert.ok(res.body.every((val) => val.completed === true));
+                assert.ok(res.body.every((val) => val.completed === false));
                 
             });
 

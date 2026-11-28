@@ -38,7 +38,7 @@ class BaseValidService {
         } else if (valueStr === undefined) {
             parsedValue = undefined;
         } else {
-            return new ErrorModule(400, this.invalidText("field"), {"field": `${valueStr} is not a boolean`})
+            return new ErrorModule(400, this.invalidText("field"), {"field": `${valueStr} is not a boolean`});
         }
 
         return parsedValue;

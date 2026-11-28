@@ -19,11 +19,11 @@ class QuestController {
         if (isDuplicate) return next(new ErrorModule(400, "duplicate query", req.query)); 
 
         if (req.query.completed !== undefined) {
-            const completedParse = baseValidService.parseBollean(req.query.completed);
+            const completedParse = Boolean(req.query.completed);
             
-            if (completedParse instanceof ErrorModule) {
-                return next(completedParse);
-            }
+            // if (completedParse instanceof ErrorModule) {
+            //     return next(completedParse);
+            // }
             
             filter.completed = completedParse;
         }
