@@ -43,4 +43,5 @@ jobs:
           echo "Actual SHA: $(git rev-parse HEAD)"
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
       - run: npm ci
+      - run: npm run checktype
       - run: npm test

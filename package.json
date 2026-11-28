@@ -20,7 +20,8 @@
     "test": "node --test --test-concurrency=1",
     "test:watch": "node --test --watch --test-concurrency=1",
     "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage",
-    "test:dbRepo": "node --test --test-name-pattern=\"DB query repository\" src/tests/database/db.test.js"
+    "test:dbRepo": "node --test --test-name-pattern=\"DB query repository\" src/tests/database/db.test.js",
+    "checktype": "tsc --noEmit"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
