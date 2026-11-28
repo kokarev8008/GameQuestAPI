@@ -5,6 +5,7 @@ import { ErrorModule } from "../../err/ErrorModule.js";
 import app from "../../app.js";
 import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
 import pool from "../../db/pool.ts";
+import questRepository from "../../repositories/questRepository.ts";
 
 pool.options.database = process.env.DB_TEST_DATABASE;
 
@@ -69,19 +70,63 @@ describe("GET", () => {
         assert.equal(res.body.error.code, ErrorModule.errCodesText.routeNotFoundText);
     });
     
-    describe("/quests?difficulty", () => {
-        test("200 - valid (easy)", async () => {
-            const res = await req(app).get("/quests?difficulty=easy");
-            
-            assert.equal(res.status, 200);
-            assert.ok(res.body.every((item) => item.difficulty === "easy"));
+    describe("/quests?query", () => {
+        describe("difficulty", () => {
+            test("200 - valid (easy)", async () => {
+                const res = await req(app).get("/quests?difficulty=easy");
+                
+                assert.equal(res.status, 200);
+                assert.ok(res.body.every((item) => item.difficulty === "easy"));
+            });
+        
+            test("400 + VALIDATION_ERROR - unknown", async () => {
+                const res = await req(app).get("/quests?difficulty=unknown");
+        
+                assert.equal(res.status, 400);
+                assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+            });
         });
-    
-        test("400 + VALIDATION_ERROR - unknown", async () => {
-            const res = await req(app).get("/quests?difficulty=unknown");
-    
-            assert.equal(res.status, 400);
-            assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+
+        describe("completed", () => {
+            test("200 - valid (true)", async () => {
+                await questRepository.updateQuest(2, {completed: true});
+                await questRepository.updateQuest(5, {completed: true});
+                await questRepository.updateQuest(6, {completed: true});
+
+                const res = await req(app).get("/quests?completed=true");
+
+                assert.equal(res.status, 200);
+                assert.ok(res.body.every((val) => val.completed === true));
+                
+            });
+
+            test("400 + VALIDATION_ERRORR - unknown", async () => {
+                const res = await req(app).get("/quests?completed=unknown");
+
+                assert.equal(res.status, 400);
+                assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+            });
+        });
+
+        describe("mixed", () => {
+            test("200 - difficluty=hard&completed=true", async () => {
+                await questRepository.updateQuest(1, {difficulty: "medium", completed: true});
+                await questRepository.updateQuest(4, {completed: true, difficulty: "hard"});
+                
+                const res = await req(app).get("/quests?difficulty=medium&completed=true");
+                
+                assert.equal(res.status, 200);
+                assert.ok(res.body.every((val) => val.completed === true && val.difficulty === "medium"));
+
+            });
+
+            test("400 - completed=true&completed=false", async () => {
+                const res = await req(app).get("/quests?completed=true&completed=false");
+
+                assert.equal(res.status, 400);
+                assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+                assert.ok(Array.isArray(res.body.error.details.completed));
+            });
         });
     });
 });

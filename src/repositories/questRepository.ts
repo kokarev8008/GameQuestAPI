@@ -15,7 +15,7 @@ export class QuestRepository {
 
             const result = await this.pool.query("SELECT * FROM quests ORDER BY id ASC");
     
-            return this._questfromSnakeCaseToCamelCase(result.rows);
+            return this._questfromSnakeCaseToCamelCase(result.rows) as Quest[];
             
         } catch (error) {
             return null;
@@ -55,6 +55,7 @@ export class QuestRepository {
         }
     }
 
+    //TODO - для удобства абстрагировать в отдельный интерфейс
     async createQuest(title: string, difficulty: string, rewardXp: number, description = "") {
         const query = "INSERT INTO quests (title, difficulty, reward_xp, description)" + 
                         "VALUES ($1, $2, $3, $4) RETURNING *";

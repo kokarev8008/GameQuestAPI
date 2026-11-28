@@ -1,7 +1,7 @@
 import { ErrorModule } from "../../err/ErrorModule.js";
 
 class BaseValidService {
-    invalidText = (nameField) => `invalid ${nameField}`
+    invalidText = (nameField) => `invalid ${nameField}`;
 
     isPositiveNumber(valueForValid, nameField) {
         if (valueForValid === undefined)
@@ -26,6 +26,22 @@ class BaseValidService {
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${valueForValid} is not a boolean`});
         else
             return true;
+    }
+
+    parseBollean(valueStr) {
+        let parsedValue;
+
+        if (valueStr === "false") {
+            parsedValue = false;
+        } else if (valueStr === "true") {
+            parsedValue = true;
+        } else if (valueStr === undefined) {
+            parsedValue = undefined;
+        } else {
+            return new ErrorModule(400, this.invalidText("field"), {"field": `${valueStr} is not a boolean`})
+        }
+
+        return parsedValue;
     }
 
     isTextValue(valueForValid, nameField, startLength, endLength) {

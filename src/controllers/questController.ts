@@ -5,31 +5,66 @@ import questRepository from "../repositories/questRepository.ts";
 import type { Request, Response } from "express";
 import Quest from "./models/Quest.js";
 
+interface QueryFilter {
+    difficulty?: string | undefined,
+    completed?: boolean | undefined
+}
+
 class QuestController {
     async getQuests(req: Request, res: Response, next: Function) {
-        const dataArr = await questRepository.getAllQuests(); 
+        const filter: QueryFilter = {};
         
-        if (dataArr === null) return next(new ErrorModule(500, "dataBase error", null));
+        const isDuplicate = Object.entries(req.query).flat().some((val) => Array.isArray(val));
         
-        if (req.query.difficulty !== undefined) {
+        if (isDuplicate) return next(new ErrorModule(400, "duplicate query", req.query)); 
+
+        if (req.query.completed !== undefined) {
+            const completedParse = baseValidService.parseBollean(req.query.completed);
+            
+            if (completedParse instanceof ErrorModule) {
+                return next(completedParse);
+            }
+            
+            filter.completed = completedParse;
+        }
+        
+        if (req.query.difficulty !== undefined) { 
             const resultValidDifficulty = baseValidService.isValueFromWhiteList(req.query.difficulty, 
                 "difficluty", DataBodyQuestValidService.difficultyLevelList);
-
+                
             if (resultValidDifficulty instanceof ErrorModule) {
                 return next(resultValidDifficulty);                
-            } else {
-                let filtredDataArr: Array<Quest>;
-
-                if (dataArr instanceof Array){
-                    filtredDataArr = dataArr.filter((item) => item.difficulty === req.query.difficulty);
+            }
                 
-                    return res.status(200).send(filtredDataArr); 
+            filter.difficulty = String(req.query.difficulty);
+        } 
+
+        const dataArr = await questRepository.getAllQuests(); 
+            
+        if (dataArr === null) return next(new ErrorModule(500, "dataBase error", null));
+                    
+        if (Object.values(filter).some((val) => val !== undefined)) {
+            let questFilteredArr: Quest[] | undefined;
+            
+            for (const key in filter) {
+                if (!Object.hasOwn(filter, key)) continue;
+                
+                const element = filter[key as keyof QueryFilter];
+                
+                if (element !== undefined) {
+                    if (questFilteredArr !== undefined) {
+                        questFilteredArr = questFilteredArr.filter((val) => val[key as keyof Quest] === element);
+                    } else {
+                        questFilteredArr = dataArr.filter((val) => val[key as keyof Quest] === element);
+                    }
                 }
+                
             }
 
-        } else {
-            return res.status(200).send(dataArr);
+            return res.status(200).send(questFilteredArr);
         }
+
+        return res.status(200).send(dataArr);      
     }
 
     async getQuestById(req: Request, res: Response, next: Function) {  
