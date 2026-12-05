@@ -1,7 +1,7 @@
 import { DataBodyQuestValidService } from "../validation/body/DataBodyQuestValidService.js";
 import baseValidService from "../validation/models/BaseValidService.js";
 import { ErrorModule } from "../err/ErrorModule.js";
-import questRepository from "../repositories/questRepository.ts";
+import questRepository from "../repositories/questRepository.js";
 import type { Request, Response } from "express";
 import type { QueryFilter } from "./QueryFilter.ts";
 

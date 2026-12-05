@@ -1,4 +1,4 @@
-import pool from "../db/pool.ts";
+import pool from "../db/pool.js";
 import Quest from "../controllers/models/Quest.js";
 import type { PoolTest } from "../db/pool.ts";
 import type { QueryFilter } from "../controllers/QueryFilter.ts";

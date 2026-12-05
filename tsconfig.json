@@ -6,11 +6,9 @@
     "types": ["node"],
     "allowJs": true,
     "checkJs": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
 
-    //Потом в проде удалить
-    "noEmit": true,
-
-    "allowImportingTsExtensions": true,
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
@@ -25,5 +23,7 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-  }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/tests"]
 }
