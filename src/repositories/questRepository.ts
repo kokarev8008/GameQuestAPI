@@ -1,6 +1,8 @@
 import pool from "../db/pool.ts";
 import Quest from "../controllers/models/Quest.js";
 import type { PoolTest } from "../db/pool.ts";
+import type { QueryFilter } from "../controllers/QueryFilter.ts";
+import type { QueryResult } from "pg";
 
 export class QuestRepository {
     private pool: PoolTest;
@@ -9,15 +11,40 @@ export class QuestRepository {
         this.pool = pool;
     }
 
-    async getAllQuests() {
+    async getAllQuests(filter?: QueryFilter) {
         try {
             if (this.pool.test != undefined) throw new Error("for_Test_Error");
 
-            const result = await this.pool.query("SELECT * FROM quests ORDER BY id ASC");
-    
+            let result: QueryResult<Quest> | undefined;
+
+            if (filter !== undefined && Object.values(filter).some((val) => val !== undefined)) {
+                let query = "SELECT * FROM quests ";
+
+                for (const key in filter) {
+                    if (!Object.hasOwn(filter, key)) continue;
+                    
+                    const element = filter[key as keyof QueryFilter];
+                    
+                    if (element !== undefined) {
+                        if (query.includes("WHERE")) {
+                            query += ` AND ${key} = ${typeof element === "string" ? `\'${element}\'` : element}`;
+                        } else {
+                            query += `WHERE ${key} = ${typeof element === "string" ? `\'${element}\'` : element}`;
+                        }
+                    }
+                }
+                
+                result = await this.pool.query<Quest>(query + " ORDER BY id ASC");
+            } else {
+                result = await this.pool.query<Quest>("SELECT * FROM quests ORDER BY id ASC");
+            }
+            
+            if (result === undefined) return null;
+            
             return this._questfromSnakeCaseToCamelCase(result.rows) as Quest[];
             
         } catch (error) {
+            console.error(error);
             return null;
         }
     }

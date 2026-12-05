@@ -3,12 +3,7 @@ import baseValidService from "../validation/models/BaseValidService.js";
 import { ErrorModule } from "../err/ErrorModule.js";
 import questRepository from "../repositories/questRepository.ts";
 import type { Request, Response } from "express";
-import Quest from "./models/Quest.js";
-
-interface QueryFilter {
-    difficulty?: string | undefined,
-    completed?: boolean | undefined
-}
+import type { QueryFilter } from "./QueryFilter.ts";
 
 class QuestController {
     async getQuests(req: Request, res: Response, next: Function) {
@@ -24,7 +19,7 @@ class QuestController {
             if (completedParse instanceof ErrorModule) {
                 return next(completedParse);
             }
-            
+
             filter.completed = completedParse;
         }
         
@@ -39,30 +34,9 @@ class QuestController {
             filter.difficulty = String(req.query.difficulty);
         } 
 
-        const dataArr = await questRepository.getAllQuests(); 
+        const dataArr = await questRepository.getAllQuests(filter);
             
         if (dataArr === null) return next(new ErrorModule(500, "dataBase error", null));
-                    
-        if (Object.values(filter).some((val) => val !== undefined)) {
-            let questFilteredArr: Quest[] | undefined;
-            
-            for (const key in filter) {
-                if (!Object.hasOwn(filter, key)) continue;
-                
-                const element = filter[key as keyof QueryFilter];
-                
-                if (element !== undefined) {
-                    if (questFilteredArr !== undefined) {
-                        questFilteredArr = questFilteredArr.filter((val) => val[key as keyof Quest] === element);
-                    } else {
-                        questFilteredArr = dataArr.filter((val) => val[key as keyof Quest] === element);
-                    }
-                }
-                
-            }
-
-            return res.status(200).send(questFilteredArr);
-        }
 
         return res.status(200).send(dataArr);      
     }
