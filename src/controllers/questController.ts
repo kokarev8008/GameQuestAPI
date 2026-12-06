@@ -14,7 +14,7 @@ class QuestController {
         if (isDuplicate) return next(new ErrorModule(400, "duplicate query", req.query)); 
 
         if (req.query.completed !== undefined) {
-            const completedParse = baseValidService.parseBollean(req.query.completed);
+            const completedParse = baseValidService.parseBollean(String(req.query.completed));
             
             if (completedParse instanceof ErrorModule) {
                 return next(completedParse);
@@ -24,7 +24,7 @@ class QuestController {
         }
         
         if (req.query.difficulty !== undefined) { 
-            const resultValidDifficulty = baseValidService.isValueFromWhiteList(req.query.difficulty, 
+            const resultValidDifficulty = baseValidService.isValueFromWhiteList(String(req.query.difficulty), 
                 "difficluty", DataBodyQuestValidService.difficultyLevelList);
                 
             if (resultValidDifficulty instanceof ErrorModule) {
@@ -43,7 +43,7 @@ class QuestController {
 
     async getQuestById(req: Request, res: Response, next: Function) {  
         const data = await questRepository.getQuestById(Number(req.params.id as string));
-
+        
         if (data === null) return next(new ErrorModule(500, "dataBase error", null));
         
         if (data === undefined) {

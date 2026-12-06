@@ -4,6 +4,19 @@ import type { PoolTest } from "../db/pool.ts";
 import type { QueryFilter } from "../controllers/QueryFilter.ts";
 import type { QueryResult } from "pg";
 
+interface QuestStats {
+    total: number,
+    completed: boolean,
+    active: number,
+    totalRewardXp: number,
+    averageRewardXp: number,
+    byDifficulty: {
+        easy: number,
+        medium: number,
+        hard: number
+    },
+}
+
 export class QuestRepository {
     private pool: PoolTest;
 
@@ -41,7 +54,7 @@ export class QuestRepository {
             
             if (result === undefined) return null;
             
-            return this._questfromSnakeCaseToCamelCase(result.rows) as Quest[];
+            return this._fromSnakeCaseToCamelCase(result.rows) as Quest[];
             
         } catch (error) {
             console.error(error);
@@ -51,13 +64,14 @@ export class QuestRepository {
 
     async getQuestById(id: number) {
         try {
-            const result = await this.pool.query("SELECT * FROM quests WHERE id = $1", [id]);
-            
-            if (result.rows.length === 0) return undefined;
+            const result = await this.pool.query<Quest>("SELECT * FROM quests WHERE id = $1", [id]);
 
-            const camelCaseResult = this._questfromSnakeCaseToCamelCase(result.rows[0]);
+            if (result === undefined) return null;
+            if (result.rowCount === 0 || result.rows[0] === undefined) return undefined;
             
-            return camelCaseResult instanceof Quest ? camelCaseResult : null;
+            const camelCaseResult = this._fromSnakeCaseToCamelCase<Quest>(result.rows[0]);
+            
+            return camelCaseResult as Quest;
         } catch (error) {
             return null;
         }
@@ -74,9 +88,11 @@ export class QuestRepository {
         try {
             if (this.pool.test !== undefined) throw new Error("for_Test_Error");
 
-            const result = await this.pool.query(query);
+            const result = await this.pool.query<QuestStats>(query);
+
+            if (result.rows[0] === undefined) return null;
             
-            return this._fromSnakeCaseToCamelCase(result.rows[0]);
+            return this._fromSnakeCaseToCamelCase<QuestStats>(result.rows[0]) as QuestStats;
         } catch (error) {
             return null;            
         }
@@ -88,12 +104,11 @@ export class QuestRepository {
                         "VALUES ($1, $2, $3, $4) RETURNING *";
 
         try {
-            const result = await this.pool.query(query, [title, difficulty, rewardXp, description]);
+            const result = await this.pool.query<Quest>(query, [title, difficulty, rewardXp, description]);
     
-            const camelCaseResult = this._questfromSnakeCaseToCamelCase(result.rows[0]);
+            const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as Quest);
     
-            return camelCaseResult instanceof Quest ? camelCaseResult : null;
-
+            return camelCaseResult as Quest;
         } catch (error) {
             return null;
         }
@@ -130,13 +145,13 @@ export class QuestRepository {
             values.push(element);
         }
         
-        const result = await this.pool.query(query, [id, ...values]);
+        const result = await this.pool.query<Quest>(query, [id, ...values]);
 
         if (result.rowCount === 0) return undefined;
 
-        const camelCaseResult = this._questfromSnakeCaseToCamelCase(result.rows[0]);
+        const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as Quest);
 
-        return camelCaseResult instanceof Quest ? camelCaseResult : null;
+        return camelCaseResult as Quest;
     }
 
     async deleteQuest(id: number) {
@@ -145,7 +160,7 @@ export class QuestRepository {
             
             if (this.pool.test !== undefined) throw new Error("test_error");
 
-            const result = await this.pool.query(query, [id]);
+            const result = await this.pool.query<Quest>(query, [id]);
             
             if (result.rowCount === 0) return undefined;
             
@@ -155,25 +170,22 @@ export class QuestRepository {
         }
     }
 
-    _questfromSnakeCaseToCamelCase(resultRows: Array<any> | any) {
-        if (Array.isArray(resultRows)) {
-            const mappedResult = resultRows.map((obj) => {
-                return new Quest(obj.id, obj.title, obj.difficulty, obj.reward_xp, obj.description, obj.completed, obj.created_at);
-            });
-
-            return mappedResult;
-        } else {
-            return new Quest(resultRows.id, resultRows.title, resultRows.difficulty, resultRows.reward_xp, resultRows.description, resultRows.completed, resultRows.created_at);
+    private _fromSnakeCaseToCamelCase<T extends {}>(obj: T | T[]) {
+        if (Array.isArray(obj)) {
+            return obj.map((element) =>
+                Object.fromEntries<T>(Object.entries<T>(element).map(([key, value]) => 
+                    [key.split("_")
+                        .map((char, index) => index != 0 ? char.replace(char[0] as string, (char[0] as string).toUpperCase()) : char)
+                        .join(""), 
+                    value])) as T
+                );
         }
-    }
-
-    _fromSnakeCaseToCamelCase(resultRow: any) {
-        return Object.fromEntries(Object.entries(resultRow)
-            .map(([key, element]) => [key
-                    .split("_")
-                    .map((val, index) => index != 0 ? val.replace(val[0] as string, (val[0] as string).toUpperCase()) : val)
-                    .join(""), 
-                    element]));
+        
+        return Object.fromEntries<T>(Object.entries<T>(obj).map(([key, element]) => 
+                    [key.split("_")
+                        .map((val, index) => index != 0 ? val.replace(val[0] as string, (val[0] as string).toUpperCase()) : val)
+                        .join(""), 
+                    element])) as T;
     }
 }
 
