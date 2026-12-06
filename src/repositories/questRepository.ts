@@ -29,25 +29,30 @@ export class QuestRepository {
             if (this.pool.test != undefined) throw new Error("for_Test_Error");
 
             let result: QueryResult<Quest> | undefined;
-
+            
             if (filter !== undefined && Object.values(filter).some((val) => val !== undefined)) {
                 let query = "SELECT * FROM quests ";
+                const values = [];
+
+                let index = 1;
 
                 for (const key in filter) {
                     if (!Object.hasOwn(filter, key)) continue;
                     
                     const element = filter[key as keyof QueryFilter];
-                    
+
                     if (element !== undefined) {
                         if (query.includes("WHERE")) {
-                            query += ` AND ${key} = ${typeof element === "string" ? `\'${element}\'` : element}`;
+                            query += ` AND ${key} = $${++index}`;
                         } else {
-                            query += `WHERE ${key} = ${typeof element === "string" ? `\'${element}\'` : element}`;
+                            query += `WHERE ${key} = $1`;
                         }
+
+                        values.push(element);
                     }
                 }
                 
-                result = await this.pool.query<Quest>(query + " ORDER BY id ASC");
+                result = await this.pool.query<Quest>(query + " ORDER BY id ASC", values);
             } else {
                 result = await this.pool.query<Quest>("SELECT * FROM quests ORDER BY id ASC");
             }
