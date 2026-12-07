@@ -1,9 +1,9 @@
 import { ErrorModule } from "../../err/ErrorModule.js";
 
 class BaseValidService {
-    invalidText = (nameField) => `invalid ${nameField}`
+    invalidText = (nameField: string) => `invalid ${nameField}`;
 
-    isPositiveNumber(valueForValid, nameField) {
+    isPositiveNumber(valueForValid: number, nameField: string) {
         if (valueForValid === undefined)
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${nameField} is undefined`});
         
@@ -18,7 +18,7 @@ class BaseValidService {
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${valueForValid} is negative value`});
     }
 
-    isBolleanValue(valueForValid, nameField) {
+    isBolleanValue(valueForValid: string, nameField: string) {
         if (valueForValid === undefined)
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${nameField} is undefined`});
         
@@ -28,7 +28,23 @@ class BaseValidService {
             return true;
     }
 
-    isTextValue(valueForValid, nameField, startLength, endLength) {
+    parseBollean(valueStr: string) {
+        let parsedValue;
+
+        if (valueStr === "false") {
+            parsedValue = false;
+        } else if (valueStr === "true") {
+            parsedValue = true;
+        } else if (valueStr === undefined) {
+            parsedValue = undefined;
+        } else {
+            return new ErrorModule(400, this.invalidText("field"), {"field": `${valueStr} is not a boolean`});
+        }
+
+        return parsedValue;
+    }
+
+    isTextValue(valueForValid: string, nameField: string, startLength: number, endLength: number) {
         if (valueForValid === undefined)
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${nameField} is undefined`});
 
@@ -45,7 +61,7 @@ class BaseValidService {
             return true;
     }
 
-    isValueFromWhiteList(valueForValid, nameField, whiteListArr) {
+    isValueFromWhiteList(valueForValid: string, nameField: string, whiteListArr: Array<string>) {
         if (valueForValid === undefined)
             return new ErrorModule(400, this.invalidText(nameField), {[nameField]: `${nameField} is undefined`});
 
