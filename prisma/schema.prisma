@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -15,8 +15,8 @@ model Quests {
   completed  Boolean  @default(false)
   createdAt  DateTime @map("created_at") @db.Timestamptz()
 
-  categoryId Int?     @map("category_id")
-  category     Categories? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId Int?        @map("category_id")
+  category   Categories? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   @@map("quests")
 }

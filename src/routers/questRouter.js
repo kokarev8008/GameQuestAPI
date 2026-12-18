@@ -13,7 +13,7 @@ router.get("/quests/:id",
 router.post("/quests", 
     (req, res, next) => dataBodyValidService.postInspector(req, res, next),
     (req, res, next) => questController.createQuest(req, res, next));
-
+    
 router.patch("/quests/:id", 
     (req, res, next) => dataBodyValidService.idValidMiddleware(req, res, next),
     (req, res, next) => dataBodyValidService.patchInspector(req, res, next),

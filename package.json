@@ -16,7 +16,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node dist/index.js",
-    "build": "tsup src/index.js --format esm",
+    "build": "prisma generate && tsup src/index.js --format esm",
     "dev": "nodemon src/index.js",
     "test": "tsx --test --test-concurrency=1",
     "test:watch": "tsx --test --watch --test-concurrency=1",
