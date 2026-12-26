@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import req from "supertest";
 import { ErrorModule } from "../../err/ErrorModule.js";
 import pool from "../../db/pool.ts";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit, dbTruncateTableQuest } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit, dbTruncateTableQuest } from "../../dbHelpers/dbInit.pool.js";
 import questRepository, { QuestRepository } from "../../repositories/questRepository.ts";
 import app from "../../app.js";
 

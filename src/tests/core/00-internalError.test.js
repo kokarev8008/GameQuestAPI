@@ -2,7 +2,7 @@ import test, { after, describe, before, afterEach } from "node:test";
 import { strict as assert } from "node:assert";
 import req from "supertest";
 import { ErrorModule } from "../../err/ErrorModule.js";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../dbHelpers/dbInit.pool.js";
 import pool from "../../db/pool.ts";
 import app from "../../app.js";
 

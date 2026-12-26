@@ -4,7 +4,7 @@ import req from "supertest";
 import { postQuestFixtures } from "../fixtures/post/postStorage.js";
 import { ErrorModule } from "../../err/ErrorModule.js";
 import pool from "../../db/pool.ts";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../dbHelpers/dbInit.pool.js";
 import app from "../../app.js";
 import questRepository from "../../repositories/questRepository.ts";
 
