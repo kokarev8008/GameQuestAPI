@@ -21,7 +21,7 @@ class CategoryController {
     }
 
     async putCategoryIdByQuestId(req: Request, res: Response, next: NextFunction) {
-        const categoryId = req.params.categoryId;
+        const categoryId = req.body.categoryId;
 
         const result = await categoryRepository.putCategoryIdByQuestId({
             questId: Number(req.params.id), 

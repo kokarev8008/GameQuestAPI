@@ -7,16 +7,20 @@ interface IQuestCategoryIds {
 
 class CategoryRepository {
     async findCategoryByQuestId(questId: number) {
-        const result = await prisma.quests.findUnique({
+        const result = await prisma.quest.findUnique({
             where: { id: questId },
             select: { id: true, category: true },
         });
+
+        if (result !== null && result.category === null) {
+            return { category: result.category };
+        }
 
         return result;
     }
 
     async findAllCategories() {
-        const result = await prisma.categories.findMany({
+        const result = await prisma.category.findMany({
             orderBy: { id: "asc" },
         });
 
@@ -24,7 +28,7 @@ class CategoryRepository {
     }
 
     async createCategory(name: string) {
-        const result = await prisma.categories.create({
+        const result = await prisma.category.create({
             data: {
                 name,
             },
@@ -34,7 +38,7 @@ class CategoryRepository {
     }
 
     async putCategoryIdByQuestId(ids: IQuestCategoryIds) {
-        const result = await prisma.quests.update({
+        const result = await prisma.quest.update({
             where: { id: ids.questId },
             data: { categoryId: ids.newCategoryId },
             select: { id: true, categoryId: true },

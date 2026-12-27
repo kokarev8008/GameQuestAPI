@@ -1,8 +1,8 @@
 import pool from "../db/pool.js";
-import Quest from "../controllers/models/Quest.js";
 import type { PoolTest } from "../db/pool.ts";
 import type { QueryFilter } from "../controllers/QueryFilter.ts";
 import type { QueryResult } from "pg";
+import type { Quest } from "../generated/prisma/client.js";
 
 interface QuestStats {
     total: number,
@@ -18,11 +18,7 @@ interface QuestStats {
 }
 
 export class QuestRepository {
-    private pool: PoolTest;
-
-    constructor(pool: PoolTest) {
-        this.pool = pool;
-    }
+    constructor(private pool: PoolTest) {}
 
     async getAllQuests(filter?: QueryFilter) {
         try {

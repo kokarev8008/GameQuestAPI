@@ -7,26 +7,25 @@ datasource db {
   provider = "postgresql"
 }
 
-model Quests {
-  id         Int      @id @default(autoincrement())
-  title      String   @db.VarChar(80)
-  difficulty String?  @default("") @db.VarChar(300)
-  rewardXp   Int      @map("reward_xp")
-  completed  Boolean  @default(false)
-  createdAt  DateTime @map("created_at") @db.Timestamptz()
-
-  categoryId Int?        @map("category_id")
-  category   Categories? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+model Quest {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(80)
+  difficulty  String
+  rewardXp    Int       @map("reward_xp")
+  description String?   @db.VarChar(300)
+  completed   Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  categoryId  Int?      @map("category_id")
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull, map: "fk_quests_category")
 
   @@map("quests")
 }
 
-model Categories {
-  id        Int      @id @default(autoincrement())
-  name      String   @unique @db.VarChar(80)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-
-  quests Quests[]
+model Category {
+  id        Int      @id(map: "category_pkey") @default(autoincrement())
+  name      String   @unique(map: "category_name_key") @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  quests    Quest[]
 
   @@map("categories")
 }

@@ -5,7 +5,7 @@ import { ErrorModule } from "../../err/ErrorModule.js";
 import { patchQuestFixtures } from "../fixtures/patch/patchStorage.js";
 import app from "../../app.js";
 import pool from "../../db/pool.ts";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../dbHelpers/dbInit.pool.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit } from "../../dbHelpers/dbInit.pool.js";
 import questRepository from "../../repositories/questRepository.ts";
 
 pool.options.database = process.env.DB_TEST_DATABASE;
@@ -24,7 +24,7 @@ test("db is a test database", async () => {
 
 describe("PATCH", () => {
     before(async () => {
-        await dbTableQuestInit(pool);
+        await dbTableQuestAndCategoriesInit(pool);
         await dbTableTruncateAndCreateSeedQuest(pool);
     });
         
