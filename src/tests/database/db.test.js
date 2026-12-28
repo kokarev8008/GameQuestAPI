@@ -8,6 +8,7 @@ import questRepository, { QuestRepository } from "../../repositories/questReposi
 import app from "../../app.js";
 
 pool.options.database = process.env.DB_TEST_DATABASE;
+console.log(process.env.DB_TEST_DATABASE);
 
 after(() => pool.end());  
 
