@@ -22,17 +22,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test_db"
           --health-interval 10s
           --health-retries 10
-
-    env:
-      NODE_ENV: test
-      DB_HOST: localhost
-      DB_PORT: 5432
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-      DB_DATABASE: test_db
-      DB_TEST_DATABASE: test_db
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test_db?schema=public
-
+      
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -47,4 +37,14 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run checktype
+      - name: Create .env.test file
+        run: |
+          echo "NODE_ENV: test" > .env.test
+          echo "DB_HOST: localhost" >> .env.test
+          echo "DB_PORT: 5432" >> .env.test
+          echo "DB_USER: postgres" >> .env.test
+          echo "DB_PASSWORD: postgres" >> .env.test
+          echo "DB_DATABASE: test_db" >> .env.test
+          echo "DB_TEST_DATABASE: test_db" >> .env.test
+          echo "DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test_db?schema=public" >> .env.test
       - run: npm test
