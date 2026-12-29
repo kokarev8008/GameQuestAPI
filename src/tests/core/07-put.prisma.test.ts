@@ -40,8 +40,16 @@ describe("PUT query to prisma", () => {
         assert.equal(afterRes.body.categoryId, null);
     });
 
-    test("PUT 400 - type isnt number", async () => {
+    test("PUT 400 - type isnt number(abc)", async () => {
         const res = await req(app).put("/quests/1/category").send({ categoryId: "abc" });
+        
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+        assert.ok(res.body.error.details.categoryId);
+    }); 
+
+    test("PUT 400 - type string but value is number", async () => {
+        const res = await req(app).put("/quests/1/category").send({ categoryId: "1" });
         
         assert.equal(res.status, 400);
         assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);

@@ -23,6 +23,15 @@ describe("POST query to prisma", () => {
         assert.ok(res.body.createdAt);  
     });
 
+    test("POST 201 - is trimed category name", async () => {
+        const res = await req(app).post("/quest-categories").send({name: "                 Main Story                                                         "});
+
+        assert.equal(res.status, 201);
+        assert.equal(res.body.id, 1);
+        assert.equal(res.body.name, "Main Story");
+        assert.ok(res.body.createdAt); 
+    });
+
     test("POST 400 - non valid name", async () => {
         const res = await req(app).post("/quest-categories").send({name: 2});
         
@@ -37,6 +46,26 @@ describe("POST query to prisma", () => {
         assert.equal(res.status, 400);
         assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
         assert.ok(res.body.error.details.name);
+    });
+
+    test("POST 400 - name length > 80", async () => {
+        const res = await req(app).post("/quest-categories").send({name: "jeijgejlfkjdl'fkjgdlk'fjgld;kfjgldkfjglkdjfglkjdfglkjdfglkjdfglkjdflgkjdflkgdlkfjg"});
+        
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+        assert.equal(res.body.error.details.field, "name");
+        assert.ok(res.body.error.details.data.length > 80);
+        assert.equal(res.body.error.details.max, 80);
+    });
+
+    test("POST 400 - name length < 1", async () => {
+        const res = await req(app).post("/quest-categories").send({name: ""});
+        
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error.code, ErrorModule.errCodesText.validErrorText);
+        assert.equal(res.body.error.details.field, "name");
+        assert.ok(res.body.error.details.data.length < 1);
+        assert.equal(res.body.error.details.min, 1);
     });
 
     test("POST 409 - trying to create already exists category-name", async () => {

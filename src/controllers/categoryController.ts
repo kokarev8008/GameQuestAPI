@@ -30,7 +30,7 @@ class CategoryController {
 
     async createCategory(req: Request, res: Response, next: NextFunction) {
         try {
-            const result = await categoryRepository.createCategory(req.body.name);
+            const result = await categoryRepository.createCategory(String(req.body.name).trim());
     
             return res.status(201).send(result);
         } catch (error) {
@@ -44,7 +44,7 @@ class CategoryController {
         try {
             const result = await categoryRepository.putCategoryIdByQuestId({
                 questId: Number(req.params.id), 
-                newCategoryId: categoryId === null ? null : Number(categoryId),
+                newCategoryId: categoryId,
             });
 
             return res.status(200).send(result); 

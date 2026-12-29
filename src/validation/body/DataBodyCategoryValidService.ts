@@ -18,7 +18,7 @@ class DataBodyCategoryValidService {
             return next(new ErrorModule(400, "unknown fields", Object.fromEntries(unknownKeys.map((val) => ["field", val]))));
         }
 
-        const validResult = baseValidService.isTextValue(req.body.name, "name", 3, 80);
+        const validResult = baseValidService.isTextValue(req.body.name, "name", 1, 80);
 
         if (validResult instanceof ErrorModule) {
             return next(validResult);
@@ -35,7 +35,7 @@ class DataBodyCategoryValidService {
             return next(new ErrorModule(400, "unknown fields", Object.fromEntries(unknownKeys.map((val) => ["field", val]))));
         }
 
-        const validResult = baseValidService.isPositiveNumber(Number(req.body.categoryId), "categoryId");
+        const validResult = baseValidService.isPositiveNumber(req.body.categoryId, "categoryId");
         
         if (validResult instanceof ErrorModule) {
             if (req.body.categoryId === null) {
