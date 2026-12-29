@@ -11,13 +11,9 @@ class CategoryRepository {
     async findCategoryByQuestId(questId: number) {
         try {
             const result = await prisma.quest.findUnique({
-                where: { id: questId },
-                select: { id: true, category: true },
+                where: { questId: questId },
+                select: { questId: true, category: true },
             });
-            
-            if (result !== null && result.category === null) {
-                return { category: result.category };
-            }
     
             return result;
         } catch (error) {
@@ -58,9 +54,9 @@ class CategoryRepository {
     async putCategoryIdByQuestId(ids: IQuestCategoryIds) {
         try {
             const result = await prisma.quest.update({
-                where: { id: ids.questId },
+                where: { questId: ids.questId },
                 data: { categoryId: ids.newCategoryId },
-                select: { id: true, categoryId: true },
+                select: { questId: true, categoryId: true },
             });
 
             return result;

@@ -26,7 +26,7 @@ describe("GET query to prisma", () => {
         const res = await req(app).get("/quests/1/category");
         
         assert.equal(res.status, 200);
-        assert.equal(res.body.id, 1);
+        assert.equal(res.body.questId, 1);
         assert.equal(res.body.category.id, 1);
         assert.ok(res.body.category.name);
         assert.ok(res.body.category.createdAt);

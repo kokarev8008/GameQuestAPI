@@ -17,6 +17,8 @@ interface QuestStats {
     },
 }
 
+export type QuestLegacy = (Omit<Quest & { id: number }, "questId" | "categoryId">);
+
 export class QuestRepository {
     constructor(private pool: PoolTest) {}
 
@@ -24,10 +26,10 @@ export class QuestRepository {
         try {
             if (this.pool.test != undefined) throw new Error("for_Test_Error");
 
-            let result: QueryResult<Quest> | undefined;
+            let result: QueryResult<QuestLegacy> | undefined;
             
             if (filter !== undefined && Object.values(filter).some((val) => val !== undefined)) {
-                let query = "SELECT * FROM quests ";
+                let query = "SELECT id, title, difficulty, reward_xp, description, completed, created_at FROM quests ";
                 const values = [];
 
                 let index = 1;
@@ -48,14 +50,14 @@ export class QuestRepository {
                     }
                 }
                 
-                result = await this.pool.query<Quest>(query + " ORDER BY id ASC", values);
+                result = await this.pool.query<QuestLegacy>(query + " ORDER BY id ASC", values);
             } else {
-                result = await this.pool.query<Quest>("SELECT * FROM quests ORDER BY id ASC");
+                result = await this.pool.query<QuestLegacy>("SELECT id, title, difficulty, reward_xp, description, completed, created_at FROM quests ORDER BY id ASC");
             }
             
             if (result === undefined) return null;
             
-            return this._fromSnakeCaseToCamelCase(result.rows) as Quest[];
+            return this._fromSnakeCaseToCamelCase(result.rows) as QuestLegacy[];
             
         } catch (error) {
             console.error(error);
@@ -65,14 +67,14 @@ export class QuestRepository {
 
     async getQuestById(id: number) {
         try {
-            const result = await this.pool.query<Quest>("SELECT * FROM quests WHERE id = $1", [id]);
+            const result = await this.pool.query<QuestLegacy>("SELECT id, title, difficulty, reward_xp, description, completed, created_at FROM quests WHERE id = $1", [id]);
 
             if (result === undefined) return null;
             if (result.rowCount === 0 || result.rows[0] === undefined) return undefined;
             
-            const camelCaseResult = this._fromSnakeCaseToCamelCase<Quest>(result.rows[0]);
+            const camelCaseResult = this._fromSnakeCaseToCamelCase<QuestLegacy>(result.rows[0]);
             
-            return camelCaseResult as Quest;
+            return camelCaseResult as QuestLegacy;
         } catch (error) {
             return null;
         }
@@ -102,20 +104,20 @@ export class QuestRepository {
     //TODO - для удобства абстрагировать в отдельный интерфейс
     async createQuest(title: string, difficulty: string, rewardXp: number, description = "") {
         const query = "INSERT INTO quests (title, difficulty, reward_xp, description)" + 
-                        "VALUES ($1, $2, $3, $4) RETURNING *";
+                        "VALUES ($1, $2, $3, $4) RETURNING id, title, difficulty, reward_xp, description, completed, created_at";
 
         try {
-            const result = await this.pool.query<Quest>(query, [title, difficulty, rewardXp, description]);
+            const result = await this.pool.query<QuestLegacy>(query, [title, difficulty, rewardXp, description]);
     
-            const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as Quest);
+            const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as QuestLegacy);
     
-            return camelCaseResult as Quest;
+            return camelCaseResult as QuestLegacy;
         } catch (error) {
             return null;
         }
     }
 
-    async updateQuest(id: number, data: Quest) { 
+    async updateQuest(id: number, data: QuestLegacy) { 
         const whiteList = ["title", "description", "rewardXp", "difficulty", "completed"];
 
         const unknownFieldArr = [];
@@ -134,25 +136,25 @@ export class QuestRepository {
 
         const sqlKeysArr = safeKeysArr.map((key, index) => `${key} = $${index + 2}`).join(", ");
 
-        const query = `UPDATE quests SET ${sqlKeysArr} WHERE id = $1 RETURNING *`;
+        const query = `UPDATE quests SET ${sqlKeysArr} WHERE id = $1 RETURNING id, title, difficulty, reward_xp, description, completed, created_at`;
 
         const values = [];
 
         for (const key in data) {
             if (!whiteList.includes(key)) continue;
             
-            const element = data[key as keyof Quest];
+            const element = data[key as keyof QuestLegacy];
 
             values.push(element);
         }
         
-        const result = await this.pool.query<Quest>(query, [id, ...values]);
+        const result = await this.pool.query<QuestLegacy>(query, [id, ...values]);
 
         if (result.rowCount === 0) return undefined;
 
-        const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as Quest);
+        const camelCaseResult = this._fromSnakeCaseToCamelCase(result.rows[0] as QuestLegacy);
 
-        return camelCaseResult as Quest;
+        return camelCaseResult as QuestLegacy;
     }
 
     async deleteQuest(id: number) {
@@ -161,7 +163,7 @@ export class QuestRepository {
             
             if (this.pool.test !== undefined) throw new Error("test_error");
 
-            const result = await this.pool.query<Quest>(query, [id]);
+            const result = await this.pool.query<QuestLegacy>(query, [id]);
             
             if (result.rowCount === 0) return undefined;
             

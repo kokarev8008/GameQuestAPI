@@ -20,7 +20,7 @@ describe("POST query to prisma", () => {
         assert.equal(res.status, 201);
         assert.equal(res.body.id, 1);
         assert.equal(res.body.name, "Main Story");
-        assert.ok(res.body.createdAt);
+        assert.ok(res.body.createdAt);  
     });
 
     test("POST 400 - non valid name", async () => {

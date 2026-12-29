@@ -8,7 +8,7 @@ datasource db {
 }
 
 model Quest {
-  id          Int       @id @default(autoincrement())
+  questId     Int       @id @default(autoincrement()) @map("id")
   title       String    @db.VarChar(80)
   difficulty  String
   rewardXp    Int       @map("reward_xp")
