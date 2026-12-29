@@ -1,1 +1,0 @@
-ALTER TABLE quests ADD CONSTRAINT add_check_reward_xp CHECK (reward_xp > 0);
