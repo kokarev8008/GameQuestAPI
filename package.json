@@ -18,7 +18,7 @@
     "start": "node dist/index.js",
     "build": "prisma generate && tsup src/index.js --format esm",
     "dev": "nodemon src/index.js",
-    "initTestDb": "tsx --env-file=.env.test src/dbHelpers/dbPusher.ts",
+    "initDbOrUpdate": "tsx --env-file=.env.test src/dbHelpers/dbPusher.ts",
     "test": "tsx --env-file=.env.test --test --test-concurrency=1",
     "test:watch": "tsx --env-file=.env.test --test --watch --test-concurrency=1",
     "test:cov": "tsx --env-file=.env.test --test --test-concurrency=1 --experimental-test-coverage",

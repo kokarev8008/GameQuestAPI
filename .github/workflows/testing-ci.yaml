@@ -56,6 +56,6 @@ jobs:
           echo "DB_TEST_DATABASE: test_db" >> .env.test
           echo "DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test_db" >> .env.test
       - run: npm run build
-      - run: npm run initTestDb
+      - run: npm run initDbOrUpdate
       - run: npm run checktype
       - run: npm test
