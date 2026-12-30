@@ -9,6 +9,7 @@ const pool = new Pool({
     database: process.env.DB_DATABASE,
     password: String(process.env.DB_PASSWORD),
     port: Number(process.env.DB_PORT),
+    connectionString: process.env.DATABASE_URL,
 });
 
 export default pool;
