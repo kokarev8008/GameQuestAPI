@@ -4,7 +4,7 @@ import req from "supertest";
 import { postQuestFixtures } from "../fixtures/post/postStorage.js";
 import { ErrorModule } from "../../err/ErrorModule.js";
 import pool from "../../db/pool.ts";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit } from "../../dbHelpers/dbInit.pool.js";
 import app from "../../app.js";
 import questRepository from "../../repositories/questRepository.ts";
 
@@ -24,7 +24,7 @@ test("db is a test database", async () => {
 
 describe("POST", () => {
     before(async () => {
-        await dbTableQuestInit(pool);
+        await dbTableQuestAndCategoriesInit(pool);
         await dbTableTruncateAndCreateSeedQuest(pool);
     });
         

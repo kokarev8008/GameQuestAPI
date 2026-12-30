@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import req from "supertest";
 import { ErrorModule } from "../../err/ErrorModule.js";
 import app from "../../app.js";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit } from "../../dbHelpers/dbInit.pool.js";
 import pool from "../../db/pool.ts";
 import questRepository from "../../repositories/questRepository.ts";
 
@@ -23,7 +23,7 @@ test("db is a test database", async () => {
 
 describe("GET", () => {
     before(async () => {
-        await dbTableQuestInit(pool);
+        await dbTableQuestAndCategoriesInit(pool);
         await dbTableTruncateAndCreateSeedQuest(pool);
     });
 

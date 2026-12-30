@@ -3,11 +3,12 @@ import { strict as assert } from "node:assert";
 import req from "supertest";
 import { ErrorModule } from "../../err/ErrorModule.js";
 import pool from "../../db/pool.ts";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit, dbTruncateTableQuest } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit, dbTruncateTableQuest } from "../../dbHelpers/dbInit.pool.js";
 import questRepository, { QuestRepository } from "../../repositories/questRepository.ts";
 import app from "../../app.js";
 
 pool.options.database = process.env.DB_TEST_DATABASE;
+console.log(process.env.DB_TEST_DATABASE);
 
 after(() => pool.end());  
 
@@ -27,7 +28,7 @@ describe("DB query repository", () => {
 
         const clientRepo = new QuestRepository(client);
         
-        await dbTableQuestInit(client);
+        await dbTableQuestAndCategoriesInit(client);
         await dbTruncateTableQuest(client);
 
         const beforeValidQuestA = await clientRepo.createQuest("the test", "easy", 50);
@@ -61,7 +62,7 @@ describe("DB query repository", () => {
     
     describe("Destructive query", () => {
         before(async () => {
-            await dbTableQuestInit(pool);
+            await dbTableQuestAndCategoriesInit(pool);
             await dbTableTruncateAndCreateSeedQuest(pool);
         });
         
@@ -174,7 +175,7 @@ describe("DB query repository", () => {
 
         describe("POST", () => {
             before(async () => {
-                await dbTableQuestInit(pool);
+                await dbTableQuestAndCategoriesInit(pool);
                 await dbTableTruncateAndCreateSeedQuest(pool);
             });
         

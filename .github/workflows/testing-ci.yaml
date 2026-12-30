@@ -2,7 +2,7 @@ name: Testing CI
 
 on:
   push:
-    branches: [main, week-9-typescript-integration]
+    branches: [main, week-10-prisma-categories]
   pull_request:
     branches: [main]
 
@@ -22,7 +22,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d test_db"
           --health-interval 10s
           --health-retries 10
-
+      
     env:
       NODE_ENV: test
       DB_HOST: localhost
@@ -31,6 +31,7 @@ jobs:
       DB_PASSWORD: postgres
       DB_DATABASE: test_db
       DB_TEST_DATABASE: test_db
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test_db
 
     steps:
       - uses: actions/checkout@v6
@@ -42,7 +43,19 @@ jobs:
           echo "Expected SHA: ${{ github.sha }}"
           echo "Actual SHA: $(git rev-parse HEAD)"
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+
       - run: npm ci
+      - name: Create .env.test file
+        run: |
+          echo "NODE_ENV: test" > .env.test
+          echo "DB_HOST: localhost" >> .env.test
+          echo "DB_PORT: 5432" >> .env.test
+          echo "DB_USER: postgres" >> .env.test
+          echo "DB_PASSWORD: postgres" >> .env.test
+          echo "DB_DATABASE: test_db" >> .env.test
+          echo "DB_TEST_DATABASE: test_db" >> .env.test
+          echo "DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test_db" >> .env.test
+      - run: npm run build
+      - run: npm run initDbOrUpdate
       - run: npm run checktype
       - run: npm test
-      - run: npm run build

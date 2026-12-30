@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Quest {
+  questId     Int       @id @default(autoincrement()) @map("id")
+  title       String    @db.VarChar(80)
+  difficulty  String
+  rewardXp    Int       @map("reward_xp")
+  description String?   @db.VarChar(300)
+  completed   Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  categoryId  Int?      @map("category_id")
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull, map: "fk_quests_category")
+
+  @@map("quests")
+}
+
+model Category {
+  id        Int      @id(map: "category_pkey") @default(autoincrement())
+  name      String   @unique(map: "category_name_key") @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  quests    Quest[]
+
+  @@map("categories")
+}

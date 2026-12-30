@@ -2,7 +2,7 @@ import test, { after, describe, before, afterEach } from "node:test";
 import { strict as assert } from "node:assert";
 import req from "supertest";
 import { ErrorModule } from "../../err/ErrorModule.js";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit } from "../../dbHelpers/dbInit.pool.js";
 import pool from "../../db/pool.ts";
 import app from "../../app.js";
 
@@ -22,7 +22,7 @@ test("db is a test database", async () => {
 
 describe("INTERNAL_ERROR", () => {
     before(async () => {
-        await dbTableQuestInit(pool);
+        await dbTableQuestAndCategoriesInit(pool);
         await dbTableTruncateAndCreateSeedQuest(pool);
         pool.test = 0;
     });

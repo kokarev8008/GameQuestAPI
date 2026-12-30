@@ -16,30 +16,40 @@
   "main": "index.js",
   "scripts": {
     "start": "node dist/index.js",
-    "build": "tsup src/index.js --format esm",
+    "build": "prisma generate && tsup src/index.js --format esm",
     "dev": "nodemon src/index.js",
-    "test": "tsx --test --test-concurrency=1",
-    "test:watch": "tsx --test --watch --test-concurrency=1",
-    "test:cov": "tsx --test --test-concurrency=1 --experimental-test-coverage",
+    "initDbOrUpdate": "tsx --env-file=.env.test src/dbHelpers/dbPusherOrUpdater.ts",
+    "test": "tsx --env-file=.env.test --test --test-concurrency=1",
+    "test:watch": "tsx --env-file=.env.test --test --watch --test-concurrency=1",
+    "test:cov": "tsx --env-file=.env.test --test --test-concurrency=1 --experimental-test-coverage",
     "test:dbRepo": "tsx --test --test-name-pattern=\"DB query repository\" src/tests/database/db.test.js",
     "checktype": "tsc --noEmit"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "pg": "^8.22.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.2",
+    "@types/node": "^25.9.13",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "nodemon": "^3.1.11",
+    "prisma": "^7.10.1",
     "supertest": "^7.2.2",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
+  },
+  "overrides": {
+    "effect": "^3.22.1"
   }
 }

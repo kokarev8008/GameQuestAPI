@@ -2,7 +2,7 @@ import test, { before, afterEach, after, describe } from "node:test";
 import { strict as assert } from "node:assert";
 import req from "supertest";
 import app from "../../app.js";
-import { dbTableTruncateAndCreateSeedQuest, dbTableQuestInit } from "../../analytics/dbInit.js";
+import { dbTableTruncateAndCreateSeedQuest, dbTableQuestAndCategoriesInit } from "../../dbHelpers/dbInit.pool.js";
 import pool from "../../db/pool.ts";
 import questRepository from "../../repositories/questRepository.ts";
 import { ErrorModule } from "../../err/ErrorModule.js";
@@ -23,7 +23,7 @@ test("db is a test database", async () => {
 
 describe("DELETE", () => {
     before(async () => {
-        await dbTableQuestInit(pool);
+        await dbTableQuestAndCategoriesInit(pool);
         await dbTableTruncateAndCreateSeedQuest(pool);
     });
             
